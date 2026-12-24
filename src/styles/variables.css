@@ -1,0 +1,39 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --font-body: 'DM Sans', sans-serif;
+  --font-heading: 'Manrope', sans-serif;
+  --font-display: 'Plus Jakarta Sans', sans-serif;
+  --content-width: 1180px;
+  --nav-height: 76px;
+  --card-radius: 20px;
+  --page-background: #f3f5f6;
+  --rotating-word-color: #9747ff;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--page-background);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --ink: #17191d;
+  --muted: #687079;
+  --surface: #ffffff;
+  --line: #dde2e4;
+  --accent: #7168ef;
+  --accent-soft: #eceaff;
+  --teal: #9de2d3;
+  --spotify-bar-height: 82px;
+}
+
+:root[data-theme='dark'] {
+  --ink: #f5f7f8;
+  --muted: #a6adb5;
+  --surface: #1b1e22;
+  --line: #34393f;
+  --accent: #9e96ff;
+  --accent-soft: #302e49;
+  --teal: #77cbbb;
+  --page-background: #121416;
+  color: var(--ink);
+  background: var(--page-background);
+}
+

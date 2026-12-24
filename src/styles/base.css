@@ -1,0 +1,26 @@
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    linear-gradient(var(--line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line) 1px, transparent 1px),
+    var(--surface);
+  background-size: 56px 56px;
+  background-position: -28px -28px;
+  color: var(--ink);
+  transition: color 250ms ease, background-color 250ms ease;
+}
+
+main {
+  padding-bottom: calc(var(--spotify-bar-height) + env(safe-area-inset-bottom, 0px));
+}
+

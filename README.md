@@ -1,7 +1,12 @@
 # Piyush's portfolio
 
-Install dependencies with `npm install`, start the local site with `npm run dev`,
-and check the production build with `npm run build`.
+This portfolio uses Next.js with the App Router. Install dependencies with
+`npm install`, start the local site with `npm run dev`, and check the production
+build with `npm run build`. Run the production server with `npm run start`.
+
+Routes and the root layout are in `src/app`; page components are in `src/views`
+and shared layout components are in `src/components`. Styles are grouped in
+`src/styles`, with shared theme and design variables in `src/styles/variables.css`.
 
 The dashboard loads public profile counts and recent events from the GitHub API.
 Update the username in `src/profile.ts` to change the profile. GitHub's
@@ -11,11 +16,48 @@ option when data cannot be loaded.
 The home page's rotating word and the header logo's wave animate even when
 reduced motion is enabled.
 
-The fixed Spotify player uses the track URL and embed in `src/App.tsx`. Spotify
-controls playback, including whether listeners hear a preview or a full track;
+The fixed Spotify player uses the track URL and embed in
+`src/components/SiteChrome.tsx`. Spotify controls playback, including whether
+listeners hear a preview or a full track;
 availability can depend on their account and region. The adjacent link opens the
 track on Spotify.
 
-The blog and endorsements do not yet have content. The guestbook is not
-connected to storage and does not accept messages yet. A Netlify redirect is
-included so direct visits and refreshes work on portfolio routes.
+The guestbook is not connected to storage and does not accept messages yet.
+`netlify.toml` configures the Next.js build, publish directory, and Node.js
+version for Netlify.
+
+## Writing and studio setup
+
+The public `/blog` page contains blogs and social posts. Approved writers sign
+in at `/studio`, where they can save drafts and publish directly. Writers can
+edit or delete their own posts; owners can manage all posts and approve or revoke
+contributors. Revoking a contributor does not remove their published posts.
+
+1. Create a Supabase project. In its SQL editor, run
+   `supabase/migrations/20261225000000_writing.sql` once. Then run the statement
+   below with your own sign-in email, keeping the single quotes:
+
+   ```sql
+   insert into public.writing_members (email, role)
+   values (lower('YOUR-EMAIL@example.com'), 'owner');
+   ```
+
+2. Copy `.env.example` to `.env.local` and fill in the project URL and
+   publishable key from Supabase's Connect dialog. The legacy `anon` key also
+   works. Never use a secret or service-role key in these variables.
+3. In Supabase Authentication URL Configuration, allow
+   `http://localhost:3000/auth/callback` as a redirect URL. Restart the Next.js
+   development server after editing `.env.local`.
+4. Sign in at `/studio` with the owner email and open the email sign-in link in
+   the same browser. Approve contributors by their email address in the studio
+   and share its URL; the approval form does not send an invitation email.
+5. Before deploying, add the two public environment variables to Netlify, set
+   `SITE_URL` to your production origin, and allow its `/auth/callback` URL in
+   Supabase Authentication. For local `npm run start`, set `SITE_URL` to
+   `http://localhost:3000` in `.env.local`.
+
+Supabase's default email service is for testing: it only sends to project team
+members and has a low rate limit. Configure custom SMTP in Supabase before
+inviting contributors outside the team. Images are limited to JPEG, PNG, GIF,
+or WebP files up to 4 MB and are stored in a private bucket. Access follows the
+post's visibility; drafts are not publicly readable.

@@ -1,3 +1,5 @@
+'use client'
+
 import { useEffect, useState } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { githubProfileUrl, githubUsername } from './profile'
