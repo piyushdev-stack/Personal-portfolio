@@ -23,8 +23,8 @@ availability can depend on their account and region. The adjacent link opens the
 track on Spotify.
 
 The guestbook is not connected to storage and does not accept messages yet.
-`netlify.toml` configures the Next.js build, publish directory, and Node.js
-version for Netlify.
+`netlify.toml` configures the Next.js build, enables the Netlify adapter, and
+sets the Node.js version for Netlify.
 
 ## Writing and studio setup
 
@@ -51,10 +51,20 @@ contributors. Revoking a contributor does not remove their published posts.
 4. Sign in at `/studio` with the owner email and open the email sign-in link in
    the same browser. Approve contributors by their email address in the studio
    and share its URL; the approval form does not send an invitation email.
-5. Before deploying, add the two public environment variables to Netlify, set
-   `SITE_URL` to your production origin, and allow its `/auth/callback` URL in
-   Supabase Authentication. For local `npm run start`, set `SITE_URL` to
-   `http://localhost:3000` in `.env.local`.
+5. Before deploying, add these variables in your Netlify site's
+   **Site configuration → Environment variables**, with the production deploy
+   scope:
+
+   - `NEXT_PUBLIC_SUPABASE_URL`: the Supabase project URL.
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: the Supabase publishable key (the
+     legacy `anon` key also works; never use a secret or service-role key).
+   - `SITE_URL`: the production site origin, such as `https://example.com`,
+     without a path.
+
+   In Supabase Authentication URL Configuration, allow
+   `https://example.com/auth/callback` using your actual production origin.
+   Redeploy after changing Netlify variables. For local `npm run start`, set
+   `SITE_URL` to `http://localhost:3000` in `.env.local`.
 
 Supabase's default email service is for testing: it only sends to project team
 members and has a low rate limit. Configure custom SMTP in Supabase before
