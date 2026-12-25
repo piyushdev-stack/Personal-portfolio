@@ -45,12 +45,14 @@ contributors. Revoking a contributor does not remove their published posts.
 2. Copy `.env.example` to `.env.local` and fill in the project URL and
    publishable key from Supabase's Connect dialog. The legacy `anon` key also
    works. Never use a secret or service-role key in these variables.
-3. In Supabase Authentication URL Configuration, allow
-   `http://localhost:3000/auth/callback` as a redirect URL. Restart the Next.js
-   development server after editing `.env.local`.
-4. Sign in at `/studio` with the owner email and open the email sign-in link in
-   the same browser. Approve contributors by their email address in the studio
-   and share its URL; the approval form does not send an invitation email.
+3. In Supabase **Authentication → Email Templates**, update both **Magic link
+   or OTP** and **Confirm sign up** to show `{{ .Token }}` (the six-digit code)
+   and remove confirmation links such as `{{ .ConfirmationURL }}`. Restart the
+   Next.js development server after editing `.env.local`.
+4. Sign in at `/studio` with the owner email and enter the newest six-digit
+   email code in the studio page. Approve contributors by their email address
+   in the studio and share its URL; the approval form does not send an
+   invitation email.
 5. Before deploying, add these variables in your Netlify site's
    **Site configuration → Environment variables**, with the production deploy
    scope:
@@ -58,13 +60,16 @@ contributors. Revoking a contributor does not remove their published posts.
    - `NEXT_PUBLIC_SUPABASE_URL`: the Supabase project URL.
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`: the Supabase publishable key (the
      legacy `anon` key also works; never use a secret or service-role key).
-   - `SITE_URL`: the production site origin, such as `https://example.com`,
-     without a path.
 
-   In Supabase Authentication URL Configuration, allow
-   `https://example.com/auth/callback` using your actual production origin.
-   Redeploy after changing Netlify variables. For local `npm run start`, set
-   `SITE_URL` to `http://localhost:3000` in `.env.local`.
+   If Netlify's secret scanner flags these public values in generated files,
+   set `SECRETS_SCAN_OMIT_KEYS` to
+   `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,NEXT_PUBLIC_SUPABASE_URL`. Do not
+   disable secret scanning.
+
+   Set Supabase's **Authentication → URL Configuration → Site URL** to your
+   production origin, such as `https://example.com`. This code-entry flow does
+   not need an auth callback redirect URL. Redeploy after changing Netlify
+   variables.
 
 Supabase's default email service is for testing: it only sends to project team
 members and has a low rate limit. Configure custom SMTP in Supabase before

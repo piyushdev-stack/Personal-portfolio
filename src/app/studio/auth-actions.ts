@@ -4,33 +4,50 @@ import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { createSupabaseClient } from '../../lib/supabase'
 
-export type AuthState = { error?: string; message?: string; email?: string }
+export type AuthState = { phase?: 'email' | 'code'; error?: string; message?: string; email?: string }
 
-export async function sendSignInLink(_state: AuthState, formData: FormData): Promise<AuthState> {
-  const email = z.email().safeParse(String(formData.get('email') ?? '').trim().toLowerCase())
-  if (!email.success) return { error: 'Enter a valid email address.' }
-  const siteUrl = process.env.SITE_URL ?? (process.env.NODE_ENV === 'development' ? 'http://localhost:3000' : '')
-  if (!siteUrl) return { error: 'The site URL is not configured. See the project README.' }
-  let redirectTo: string
-  try {
-    const url = new URL(siteUrl)
-    if (url.protocol !== 'https:' && !(url.protocol === 'http:' && url.hostname === 'localhost')) {
-      return { error: 'The configured site URL must use HTTPS, except for localhost.' }
+export async function studioSignIn(_state: AuthState, formData: FormData): Promise<AuthState> {
+  const intent = formData.get('intent')
+  if (intent === 'reset') return {}
+  if (intent !== 'send' && intent !== 'verify') return { error: 'Invalid sign-in request.' }
+
+  const rawEmail = String(formData.get('email') ?? '').trim()
+  const email = z.email().safeParse(rawEmail.toLowerCase())
+  if (!email.success) {
+    return {
+      phase: intent === 'verify' ? 'code' : 'email',
+      email: rawEmail,
+      error: 'Enter a valid email address.',
     }
-    redirectTo = new URL('/auth/callback', url).toString()
-  } catch {
-    return { error: 'The configured site URL is invalid.' }
   }
+
   const supabase = await createSupabaseClient(true)
-  const { error } = await supabase.auth.signInWithOtp({
-    email: email.data,
-    options: { emailRedirectTo: redirectTo },
-  })
-  if (error) {
-    console.error('Unable to send sign-in link:', error.message)
-    return { error: 'Could not send a sign-in link. Check the email address and try again.' }
+  if (intent === 'send') {
+    const { error } = await supabase.auth.signInWithOtp({ email: email.data })
+    if (error) {
+      console.error('Unable to send studio sign-in code:', error.message)
+      return {
+        phase: _state.phase === 'code' ? 'code' : 'email',
+        email: email.data,
+        error: 'Could not send a sign-in code. Wait a moment and try again.',
+      }
+    }
+    return {
+      phase: 'code',
+      email: email.data,
+      message: `We sent a six-digit code to ${email.data}. Enter it here.`,
+    }
   }
-  return { message: 'Check your email for a sign-in link. Open it in this same browser.', email: email.data }
+
+  const token = z.string().regex(/^\d{6}$/).safeParse(String(formData.get('token') ?? '').trim())
+  if (!token.success) return { phase: 'code', email: email.data, error: 'Enter the six-digit code from your email.' }
+
+  const { error } = await supabase.auth.verifyOtp({ email: email.data, token: token.data, type: 'email' })
+  if (error) {
+    console.error('Unable to verify studio sign-in code:', error.message)
+    return { phase: 'code', email: email.data, error: 'That code is invalid or expired. Request a new code and try again.' }
+  }
+  redirect('/studio')
 }
 
 export async function signOut() {
